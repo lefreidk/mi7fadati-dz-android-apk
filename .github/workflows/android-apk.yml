@@ -1,0 +1,45 @@
+name: Build Mi7fadati Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mi7fadati-dz-android/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle 8.7
+        run: |
+          curl -fL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o gradle.zip
+          unzip -q gradle.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.7/bin" >> "$GITHUB_PATH"
+
+      - name: Build Debug APK
+        working-directory: mi7fadati-dz-android
+        run: |
+          gradle --version
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mi7fadati-Android-APK
+          path: mi7fadati-dz-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
